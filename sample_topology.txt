@@ -1,0 +1,94 @@
+# Sample Topology: Basic LAN with Router and Switch
+
+This document describes a simple network topology and provides the necessary
+Cisco IOS configuration commands to build it in Cisco Packet Tracer.
+
+## Topology Overview
+
+```
+   PC1 ------
+             \
+              Switch (2960) ---- Router (2911) ---- Internet (optional)
+             /
+   PC2 ------
+```
+
+### Devices
+
+* **Router**: Cisco 2911 (or similar)
+* **Switch**: Cisco 2960
+* **PC1**: End device for testing
+* **PC2**: End device for testing
+
+### Network Addressing
+
+* LAN network: `192.168.1.0/24`
+* Router LAN interface: `192.168.1.1/24`
+* DHCP range: `192.168.1.11–192.168.1.254`
+
+## Steps to Build the Topology
+
+1. **Connect the Devices**
+   * Connect `PC1` and `PC2` to the switch using copper straight‑through cables.
+   * Connect the switch to the router’s GigabitEthernet0/0 interface using a straight‑through cable.
+
+2. **Configure the Router**
+
+   Enter privileged EXEC mode and configure the router’s interface and DHCP service:
+
+   ```
+   Router> enable
+   Router# configure terminal
+   ! Configure the LAN interface
+   Router(config)# interface GigabitEthernet0/0
+   Router(config-if)# ip address 192.168.1.1 255.255.255.0
+   Router(config-if)# no shutdown
+   Router(config-if)# exit
+   ! Configure DHCP pool
+   Router(config)# ip dhcp excluded-address 192.168.1.1 192.168.1.10
+   Router(config)# ip dhcp pool LAN
+   Router(dhcp-config)# network 192.168.1.0 255.255.255.0
+   Router(dhcp-config)# default-router 192.168.1.1
+   Router(dhcp-config)# dns-server 8.8.8.8
+   Router(dhcp-config)# exit
+   Router(config)# end
+   Router# write memory
+   ```
+
+   These commands assign the router’s LAN IP address, enable the interface,
+   exclude the first few addresses from DHCP, and configure a DHCP pool for
+   clients on the LAN. Adjust the DNS server as needed.
+
+3. **Configure the Switch**
+
+   For a basic setup, the switch requires no configuration beyond ensuring
+   interfaces are enabled. However, you can verify that the interfaces are up:
+
+   ```
+   Switch> enable
+   Switch# show ip interface brief
+   ```
+
+4. **Configure the PCs**
+
+   On `PC1` and `PC2` in Packet Tracer:
+   * Open the PC’s Desktop tab.
+   * Choose **IP Configuration** and set **DHCP**.
+   * The PC should obtain an IP address in the `192.168.1.0/24` range and list
+     `192.168.1.1` as the default gateway.
+
+5. **Test Connectivity**
+
+   From each PC’s command prompt, ping the router and the other PC:
+
+   ```
+   PC> ping 192.168.1.1
+   PC> ping <IP of other PC>
+   ```
+
+   Successful replies indicate the network is functioning correctly.
+
+## Extensions
+
+You can extend this topology by adding more PCs, configuring VLANs, or
+connecting the router to another router to create a wide area network (WAN).
